@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Lock Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .pattern-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .history-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .pattern-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .pattern-dot {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pattern-dot.active {
+            background: #667eea;
+            border-color: #667eea;
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .pattern-line {
+            position: absolute;
+            height: 6px;
+            background: #667eea;
+            transform-origin: 0 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        .clear-history-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clear-history-btn:hover {
+            background: #c82333;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+        }
+
+        .pattern-visual {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pattern-visual-dot {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .history-time {
+            color: #666;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats span {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .pattern-section, .history-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Pattern Lock Tester</h1>
+            <p>Try different lock patterns and track your attempts</p>
+        </header>
+
+        <div class="main-content">
+            <div class="pattern-section">
+                <h2>Pattern Canvas</h2>
+                <div class="pattern-container" id="patternContainer">
+                    <!-- Dots will be generated here -->
+                </div>
+                <div id="statusMessage" class="status-message status-neutral">
+                    Draw a pattern to begin...
+                </div>
+                <div class="controls">
+                    <button class="clear-btn" id="clearBtn">Clear Current Pattern</button>
+                    <button class="clear-history-btn" id="clearHistoryBtn">Clear All History</button>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h2>Pattern History</h2>
+                <div class="stats">
+                    Total valid patterns tried: <span id="patternCount">0</span>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PatternLock {
+            constructor() {
+                this.container = document.getElementById('patternContainer');
+                this.statusMessage = document.getElementById('statusMessage');
+                this.historyList = document.getElementById('historyList');
+                this.patternCount = document.getElementById('patternCount');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
+                
+                this.dots = [];
+                this.selectedDots = [];
+                this.lines = [];
+                this.isDrawing = false;
+                this.history = JSON.parse(localStorage.getItem('patternHistory')) || [];
+                
+                this.init();
+                this.updateHistoryDisplay();
+            }
+
+            init() {
+                // Create 3x3 grid of dots
+                for (let row = 0; row < 3; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        const dot = document.createElement('div');
+                        dot.className = 'pattern-dot';
+                        dot.dataset.index = row * 3 + col;
+                        
+                        // Position dots in a grid
+                        const x = (col + 1) * (300 / 4);
+                        const y = (row + 1) * (300 / 4);
+                        
+                        dot.style.left = `${x}px`;
+                        dot.style.top = `${y}px`;
+                        
+                        this.dots.push(dot);
+                        this.container.appendChild(dot);
+                    }
+                }
+
+                // Event listeners
+                this.container.addEventListener('mousedown', this.startDrawing.bind(this));
+                this.container.addEventListener('mousemove', this.draw.bind(this));
+                this.container.addEventListener('mouseup', this.stopDrawing.bind(this));
+                
+                this.container.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startDrawing(e.touches[0]);
+                });
+                this.container.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    this.draw(e.touches[0]);
+                });
+                this.container.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.stopDrawing();
+                });
+
+                this.clearBtn.addEventListener('click', this.clearCurrentPattern.bind(this));
+                this.clearHistoryBtn.addEventListener('click', this.clearHistory.bind(this));
+            }
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                this.clearCurrentPattern();
+                this.handlePoint(e.clientX, e.clientY);
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+                
+                // Draw line to current mouse position
+                if (this.selectedDots.length > 0) {
+                    const lastDot = this.selectedDots[this.selectedDots.length - 1];
+                    const rect = this.container.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    this.updateTemporaryLine(lastDot, x, y);
+                }
+                
+                this.handlePoint(e.clientX, e.clientY);
+            }
+
+            handlePoint(clientX, clientY) {
+                const rect = this.container.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                // Check if point is over any dot
+                for (const dot of this.dots) {
+                    const dotX = parseFloat(dot.style.left);
+                    const dotY = parseFloat(dot.style.top);
+                    const distance = Math.sqrt(Math.pow(x - dotX, 2) + Math.pow(y - dotY, 2));
+                    
+                    if (distance <= 20 && !this.selectedDots.includes(dot)) {
+                        this.selectDot(dot);
+                        return;
+                    }
+                }
+            }
+
+            selectDot(dot) {
+                dot.classList.add('active');
+                this.selectedDots.push(dot);
+                
+                // Draw line between dots if there's more than one
+                if (this.selectedDots.length > 1) {
+                    const prevDot = this.selectedDots[this.selectedDots.length - 2];
+                    this.drawLine(prevDot, dot);
+                }
+            }
+
+            drawLine(fromDot, toDot) {
+                const fromX = parseFloat(fromDot.style.left);
+                const fromY = parseFloat(fromDot.style.top);
+                const toX = parseFloat(toDot.style.left);
+                const toY = parseFloat(toDot.style.top);
+                
+                const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+                const angle = Math.atan2(toY - fromY, toX - fromX) * (180 / Math.PI);
+                
+                const line = document.createElement('div');
+                line.className = 'pattern-line';
+                line.style.left = `${fromX}px`;
+                line.style.top = `${fromY}px`;
+                line.style.width = `${length}px`;
+                line.style.transform = `rotate(${angle}deg)`;
+                
+                this.lines.push(line);
+                this.container.appendChild(line);
+            }
+
+            updateTemporaryLine(fromDot, toX, toY) {
+                // Remove any existing temporary line
+                const tempLines = document.querySelectorAll('.pattern-line.temp');
+                tempLines.forEach(line => line.remove());
+                
+                const fromX = parseFloat(fromDot.style.left);
+                const fromY = parseFloat(fromDot.style.top);
+                
+                const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+                const angle = Math.atan2(toY - fromY, toX - fromX) * (180 / Math.PI);
+                
+                const line = document.createElement('div');
+                line.className = 'pattern-line temp';
+                line.style.left = `${fromX}px`;
+                line.style.top = `${fromY}px`;
+                line.style.width = `${length}px`;
+                line.style.transform = `rotate(${angle}deg)`;
+                line.style.opacity = '0.6';
+                
+                this.container.appendChild(line);
+            }
+
+            stopDrawing() {
+                if (!this.isDrawing) return;
+                
+                this.isDrawing = false;
+                
+                // Remove temporary line
+                const tempLines = document.querySelectorAll('.pattern-line.temp');
+                tempLines.forEach(line => line.remove());
+                
+                // Validate and save pattern if valid
+                if (this.selectedDots.length >= 4) {
+                    this.savePattern();
+                } else if (this.selectedDots.length > 0) {
+                    this.statusMessage.textContent = 'Pattern must have at least 4 dots';
+                    this.statusMessage.className = 'status-message status-error';
+                }
+            }
+
+            savePattern() {
+                const pattern = this.selectedDots.map(dot => parseInt(dot.dataset.index));
+                const patternString = pattern.join('-');
+                
+                // Check if pattern already exists in history
+                const exists = this.history.some(item => item.pattern === patternString);
+                
+                if (!exists) {
+                    const patternData = {
+                        pattern: patternString,
+                        visual: pattern,
+                        timestamp: new Date().toLocaleString(),
+                        date: new Date().toISOString()
+                    };
+                    
+                    this.history.unshift(patternData);
+                    localStorage.setItem('patternHistory', JSON.stringify(this.history));
+                    
+                    this.statusMessage.textContent = `✅ Pattern saved! (${pattern.length} dots)`;
+                    this.statusMessage.className = 'status-message status-success';
+                    
+                    this.updateHistoryDisplay();
+                } else {
+                    this.statusMessage.textContent = 'Pattern already exists in history';
+                    this.statusMessage.className = 'status-message status-error';
+                }
+            }
+
+            updateHistoryDisplay() {
+                this.historyList.innerHTML = '';
+                this.patternCount.textContent = this.history.length;
+                
+                if (this.history.length === 0) {
+                    this.historyList.innerHTML = `
+                        <div class="history-item">
+                            <div>No patterns tried yet</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                this.history.forEach((item, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    // Create visual representation of the pattern
+                    const visualHTML = item.visual.map(num => {
+                        return `<div class="pattern-visual-dot">${num + 1}</div>`;
+                    }).join('<span>→</span>');
+                    
+                    historyItem.innerHTML = `
+                        <div>
+                            <div class="pattern-visual">${visualHTML}</div>
+                            <div class="history-time">${item.timestamp}</div>
+                        </div>
+                        <div>${item.visual.length} dots</div>
+                    `;
+                    
+                    this.historyList.appendChild(historyItem);
+                });
+            }
+
+            clearCurrentPattern() {
+                this.selectedDots.forEach(dot => dot.classList.remove('active'));
+                this.selectedDots = [];
+                
+                this.lines.forEach(line => line.remove());
+                this.lines = [];
+                
+                this.statusMessage.textContent = 'Draw a pattern to begin...';
+                this.statusMessage.className = 'status-message status-neutral';
+            }
+
+            clearHistory() {
+                if (confirm('Are you sure you want to clear all pattern history?')) {
+                    this.history = [];
+                    localStorage.removeItem('patternHistory');
+                    this.updateHistoryDisplay();
+                    this.statusMessage.textContent = 'History cleared successfully';
+                    this.statusMessage.className = 'status-message status-neutral';
+                }
+            }
+        }
+
+        // Initialize the pattern lock when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new PatternLock();
+        });
+    </script>
+</body>
+</html>
